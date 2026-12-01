@@ -25,7 +25,7 @@ function createApp(options = {}) {
   app.use("/api/v1/transit", transitRouter);
 
   // 5. Preserved Legacy Monitoring Routes (Day 1-2 Context)
-  let thresholds = {
+  const thresholds = {
     latency_threshold_ms: 500,
     error_rate_threshold_percent: 5,
     enabled: true,

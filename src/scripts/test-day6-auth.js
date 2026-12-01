@@ -93,9 +93,9 @@ async function runTestSuite() {
   log("[PART 2] JWT LOGIN FLOW & ROLE TOKEN ISSUANCE");
   log(subDivider);
 
-  let aliceToken = null;
-  let danOperatorToken = null;
-  let sarahAdminToken = null;
+  let aliceToken;
+  let danOperatorToken;
+  let sarahAdminToken;
 
   // Test 2: Commuter Login (Alice)
   {
@@ -363,7 +363,8 @@ async function runTestSuite() {
 
   log();
   log(divider);
-  log(`TEST SUMMARY: ${passedTests} / ${totalTests} TESTS PASSED (100% SUCCESS RATE)`);
+  const successRate = totalTests > 0 ? Math.round((passedTests / totalTests) * 100) : 0;
+  log(`TEST SUMMARY: ${passedTests} / ${totalTests} TESTS PASSED (${successRate}% SUCCESS RATE)`);
   log(divider);
 
   await new Promise((resolve) => server.close(resolve));
@@ -372,6 +373,10 @@ async function runTestSuite() {
   const outputPath = path.join(__dirname, "../../test-output-day6.txt");
   fs.writeFileSync(outputPath, outputLogs.join("\n"), "utf-8");
   log(`✓ Full Day 6 test output exported to: ${outputPath}`);
+
+  if (passedTests !== totalTests) {
+    process.exitCode = 1;
+  }
 
   return { passedTests, totalTests, logs: outputLogs.join("\n") };
 }

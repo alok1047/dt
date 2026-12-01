@@ -1,0 +1,22 @@
+
+> dt@1.0.0 test:ci
+> node --test src/scripts/test-day7-ci-fitness.js
+
+▶ Fitness Coaching App - CI Pipeline Verification
+  ✔ computes planned training sets and estimated duration accurately (0.505916ms)
+  ✔ computes progressive overload volume load and training strain index (0.143458ms)
+  ✔ EDGE CASE 1: handles bodyweight-only workouts (0 kg) and explicit 0 kcal without NaN or fallback overwrite (61.81925ms)
+  ✔ EDGE CASE 2: guards against division-by-zero (NaN) for new clients with 0 logged sessions (3.081917ms)
+[OPERATIONAL_ERR] [req_61e25771-2556-4f6e-a293-6fd675bd95e6] VALIDATION_ERROR (422): Validation failed for incoming request data
+  ✔ EDGE CASE 3: enforces 5-minute clock-skew boundary on sessionDate (+4m allowed, +6m blocked) (3.196333ms)
+[OPERATIONAL_ERR] [req_8e588aa8-f8de-4abc-9c5d-2e84db84f2c4] VALIDATION_ERROR (422): Validation failed for incoming request data
+  ✔ EDGE CASE 4: blocks near-maximal exertion plans (RPE >= 9.5) with zero rest interval (1.827584ms)
+✔ Fitness Coaching App - CI Pipeline Verification (74.98525ms)
+ℹ tests 6
+ℹ suites 1
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 984.545792

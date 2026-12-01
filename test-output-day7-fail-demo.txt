@@ -1,0 +1,25 @@
+══════════════════════════════════════════════════════════════════════════════════
+   DAY 7: CI FAILING-TEST SCENARIO (BAD CHANGE BLOCKING DEMONSTRATION)   
+   Context: Fitness Coaching App (Workout Plans & Progress Analytics)       
+══════════════════════════════════════════════════════════════════════════════════
+
+[PR DIFF SIMULATION] Incoming commit modifies src/utils/fitnessAnalytics.js:
+  - total + ex.setsCompleted * ex.repsCompleted * ex.weightKg
+  + total + ex.repsCompleted * ex.weightKg   <-- REGRESSION: dropped setsCompleted!
+
+[CI STEP] Running Fitness Coaching CI Test Suite...
+──────────────────────────────────────────────────────────────────────────────────
+  ✖ [FAIL] Test: computes progressive overload volume load and training strain index
+           AssertionError [ERR_ASSERTION]: Volume Load regression: expected 5600 kg (4x8x100 + 3x10x80), received 1600 kg
+
+1600 !== 5600
+
+           Expected: 5600 kg
+           Actual:   1600 kg (under-counted by 4000 kg!)
+──────────────────────────────────────────────────────────────────────────────────
+
+[CI GATE RESULT] Process exiting with code 1 (FAILURE).
+  • GitHub Actions step 'Run Fitness Coaching CI unit & edge-case tests' marked FAILED.
+  • Dependent jobs are skipped/aborted and Branch Protection blocks 'Merge pull request'.
+  • Bad progressive-overload analytics cannot reach 'main' or corrupt athlete dashboards.
+══════════════════════════════════════════════════════════════════════════════════

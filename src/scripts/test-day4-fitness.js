@@ -64,7 +64,7 @@ async function runTestSuite() {
   log(subDivider);
 
   // Test 1: Valid Workout Plan Creation
-  let createdPlanId = null;
+  let createdPlanId;
   {
     const payload = {
       clientId: "client_alex_99",
@@ -124,7 +124,6 @@ async function runTestSuite() {
   }
 
   // Test 2: Valid Progress Log Submission
-  let createdLogId = null;
   {
     // Valid past workout timestamp (e.g. 2 hours ago)
     const validPastDate = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
@@ -165,10 +164,8 @@ async function runTestSuite() {
     const volumeLoad = data?.data?.computedAnalytics?.totalVolumeLoadKg; // Expect 5,600 kg
     const strainIndex = data?.data?.computedAnalytics?.trainingStrainIndex; // 65 * 0.8 = 52.0
 
-    createdLogId = data?.data?.logId;
-
     assertTest(
-      validStatus && volumeLoad === 5600 && strainIndex === 52.0,
+      validStatus && !!data?.data?.logId && volumeLoad === 5600 && strainIndex === 52.0,
       "Valid Progress Analytics Log (POST /api/v1/fitness/progress-logs)",
       `Status: ${res.status} | Total Volume Load: ${volumeLoad} kg | Strain Index: ${strainIndex} | Cal: 520 | Request-ID: ${reqIdHeader}`
     );
@@ -439,7 +436,8 @@ async function runTestSuite() {
 
   log();
   log(divider);
-  log(`TEST SUMMARY: ${passedTests} / ${totalTests} TESTS PASSED (100% SUCCESS RATE)`);
+  const successRate = totalTests > 0 ? Math.round((passedTests / totalTests) * 100) : 0;
+  log(`TEST SUMMARY: ${passedTests} / ${totalTests} TESTS PASSED (${successRate}% SUCCESS RATE)`);
   log(divider);
 
   // Close server
@@ -450,6 +448,10 @@ async function runTestSuite() {
   const outputPath = path.join(__dirname, "../../test-output-day4.txt");
   fs.writeFileSync(outputPath, outputLogs.join("\n"), "utf-8");
   log(`✓ Full test output exported to: ${outputPath}`);
+
+  if (passedTests !== totalTests) {
+    process.exitCode = 1;
+  }
 
   return { passedTests, totalTests, logs: outputLogs.join("\n") };
 }
