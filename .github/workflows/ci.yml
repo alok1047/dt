@@ -1,0 +1,67 @@
+name: Fitness Coaching App CI
+
+on:
+  push:
+    branches: [main, "day-*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      simulate_failing_test:
+        description: "Trigger the failing-test scenario to verify CI blocks bad changes"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+jobs:
+  lint:
+    name: Code Quality & ESLint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run ESLint static analysis
+        run: npm run lint
+
+  test:
+    name: Fitness Coaching Tests (Node ${{ matrix.node-version }})
+    needs: lint
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run Fitness Coaching CI unit & edge-case tests
+        run: npm run test:ci
+
+      - name: Run Express middleware, validation & regression suite
+        run: npm run test:all
+
+      - name: Run failing-test gate verification (when enabled)
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.simulate_failing_test == 'true' }}
+        run: npm run test:ci:fail-demo

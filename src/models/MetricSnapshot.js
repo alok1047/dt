@@ -132,7 +132,7 @@ const metricSnapshotSchema = new Schema(
  * 2. Mathematically verify error_rate_percent consistency if total_requests > 0
  */
 metricSnapshotSchema.pre("validate", function () {
-  if (this.error_count != null && this.total_requests != null && this.error_count > this.total_requests) {
+  if (this.error_count !== null && this.error_count !== undefined && this.total_requests !== null && this.total_requests !== undefined && this.error_count > this.total_requests) {
     this.invalidate(
       "error_count",
       `error_count (${this.error_count}) cannot exceed total_requests (${this.total_requests})`

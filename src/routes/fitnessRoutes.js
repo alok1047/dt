@@ -7,7 +7,11 @@ const {
   getAnalyticsParamsSchema,
   getAnalyticsQuerySchema,
 } = require("../schemas/fitnessSchemas");
-const { NotFoundError } = require("../errors/AppError");
+const {
+  calculatePlannedAnalytics,
+  calculateSessionAnalytics,
+  summarizeClientAnalytics,
+} = require("../utils/fitnessAnalytics");
 
 const router = express.Router();
 
@@ -35,20 +39,10 @@ router.post(
       const planData = req.body;
       const planId = `plan_${crypto.randomUUID()}`;
 
-      // Calculate planned training volume metric
-      const totalPlannedSets = planData.exercises.reduce((sum, ex) => sum + ex.sets, 0);
-      const estimatedDurationMinutes = planData.exercises.reduce(
-        (sum, ex) => sum + ex.sets * ((ex.targetReps * 4 + ex.restSeconds) / 60),
-        10 // 10 min warm-up buffer
-      );
-
       const createdPlan = {
         planId,
         ...planData,
-        analytics: {
-          totalPlannedSets,
-          estimatedDurationMinutes: Math.round(estimatedDurationMinutes),
-        },
+        analytics: calculatePlannedAnalytics(planData.exercises),
         createdAt: new Date().toISOString(),
       };
 
@@ -80,27 +74,10 @@ router.post(
       const logData = req.body;
       const logId = `log_${crypto.randomUUID()}`;
 
-      // Calculate progressive overload analytics
-      // Volume Load (kg) = Sum(sets * reps * weightKg)
-      const totalVolumeLoadKg = logData.completedExercises.reduce(
-        (total, ex) => total + ex.setsCompleted * ex.repsCompleted * ex.weightKg,
-        0
-      );
-
-      // Training Strain / Exertion Index = (Duration in min) * (RPE / 10)
-      const trainingStrainIndex = Number(
-        (logData.durationMinutes * (logData.perceivedRpe / 10)).toFixed(1)
-      );
-
       const progressEntry = {
         logId,
         ...logData,
-        computedAnalytics: {
-          totalVolumeLoadKg,
-          trainingStrainIndex,
-          estimatedEnergyExpenditureKcal:
-            logData.caloriesBurned || Math.round(logData.durationMinutes * 7.5),
-        },
+        computedAnalytics: calculateSessionAnalytics(logData),
         loggedAt: new Date().toISOString(),
       };
 
@@ -133,20 +110,7 @@ router.get(
       const { timeframe, metric } = req.query;
 
       const clientLogs = progressLogs.filter((log) => log.clientId === clientId);
-
-      const totalSessions = clientLogs.length;
-      const totalVolumeLoad = clientLogs.reduce(
-        (sum, log) => sum + (log.computedAnalytics?.totalVolumeLoadKg || 0),
-        0
-      );
-      const averageRpe =
-        totalSessions > 0
-          ? Number(
-              (
-                clientLogs.reduce((sum, log) => sum + log.perceivedRpe, 0) / totalSessions
-              ).toFixed(1)
-            )
-          : 0;
+      const summary = summarizeClientAnalytics(clientLogs);
 
       res.json({
         success: true,
@@ -154,11 +118,7 @@ router.get(
           clientId,
           timeframe,
           metric,
-          summary: {
-            totalSessionsCompleted: totalSessions,
-            totalVolumeLoadKg: totalVolumeLoad,
-            averagePerceivedRpe: averageRpe,
-          },
+          summary,
           recentSessions: clientLogs.slice(-5),
         },
         meta: {

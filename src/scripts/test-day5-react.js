@@ -21,7 +21,7 @@ const FilterBar = require("../day5-react/components/FilterBar");
 const MovieCard = require("../day5-react/components/MovieCard");
 const WatchlistDrawer = require("../day5-react/components/WatchlistDrawer");
 const StateFeedback = require("../day5-react/components/StateFeedback");
-const { SAMPLE_MOVIES, GENRES, SORT_OPTIONS } = require("../day5-react/mockData");
+const { SAMPLE_MOVIES, GENRES } = require("../day5-react/mockData");
 
 const divider = "═".repeat(82);
 const subDivider = "─".repeat(82);
@@ -303,12 +303,17 @@ async function runTestSuite() {
 
   log();
   log(divider);
-  log(`TEST SUMMARY: ${passedTests} / ${totalTests} TESTS PASSED (100% SUCCESS RATE)`);
+  const successRate = totalTests > 0 ? Math.round((passedTests / totalTests) * 100) : 0;
+  log(`TEST SUMMARY: ${passedTests} / ${totalTests} TESTS PASSED (${successRate}% SUCCESS RATE)`);
   log(divider);
 
   const outputPath = path.join(__dirname, "../../test-output-day5.txt");
   fs.writeFileSync(outputPath, outputLogs.join("\n"), "utf-8");
   log(`✓ Full Day 5 test output exported to: ${outputPath}`);
+
+  if (passedTests !== totalTests) {
+    process.exitCode = 1;
+  }
 
   return { passedTests, totalTests, logs: outputLogs.join("\n") };
 }
