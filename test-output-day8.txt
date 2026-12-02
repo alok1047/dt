@@ -1,0 +1,12 @@
+▶ Day 8 - Linux/POSIX Troubleshooting & Movie Discovery Service
+  ✔ reproduces EADDRINUSE port conflict, inspects system state, resolves conflict, and verifies Movie Discovery API (595.274875ms)
+  ✔ handles permission error (chmod 0444 read-only log file) and recovers after chmod 0644 (401.853625ms)
+✔ Day 8 - Linux/POSIX Troubleshooting & Movie Discovery Service (998.319083ms)
+ℹ tests 2
+ℹ suites 1
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1072.616125
