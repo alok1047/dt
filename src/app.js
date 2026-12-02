@@ -4,6 +4,7 @@ const { requestLoggerMiddleware } = require("./middlewares/logger");
 const { notFoundHandler, errorHandler } = require("./middlewares/errorHandler");
 const { router: fitnessRouter } = require("./routes/fitnessRoutes");
 const { transitRouter } = require("./day6-auth/transitRoutes");
+const { movieRouter } = require("./day8-movies/movieRoutes");
 
 function createApp(options = {}) {
   const app = express();
@@ -23,6 +24,9 @@ function createApp(options = {}) {
   // 5. Public Transport Companion Auth & Transit Routes (Day 6 Context)
   app.use("/api/v1/auth", transitRouter);
   app.use("/api/v1/transit", transitRouter);
+
+  // 6. Movie Discovery App Routes (Day 8 Context)
+  app.use("/api/v1/movies", movieRouter);
 
   // 5. Preserved Legacy Monitoring Routes (Day 1-2 Context)
   const thresholds = {
