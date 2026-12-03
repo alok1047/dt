@@ -1,0 +1,20 @@
+
+> dt@1.0.0 test:day9
+> node --test src/scripts/test-day9-networking.js
+
+▶ Day 9 - Networking & HTTP Debugging (Public Transport Companion)
+  ✔ resolves DNS for localhost to loopback address (3.059708ms)
+  ✔ completes TLS handshake and serves /api/v1/transit/routes/search over HTTPS (67.082083ms)
+  ✔ REPRODUCES FAILURE: missing CORS causes OPTIONS preflight without Access-Control-Allow-* headers (25.61825ms)
+  ✔ VERIFIES FIX: allowed origin passes OPTIONS preflight (204) and authenticated POST /disruptions (201) (83.199875ms)
+[OPERATIONAL_ERR] [req_8254325a-485a-4a66-8a42-10fe1695ed89] CORS_ORIGIN_DENIED (403): CORS preflight rejected: Origin 'https://phishing-transit.example' is not on the Transit API allowlist.
+  ✔ SECURITY CHECK: blocks preflight from untrusted origin with 403 CORS_ORIGIN_DENIED (1.317083ms)
+✔ Day 9 - Networking & HTTP Debugging (Public Transport Companion) (282.785916ms)
+ℹ tests 5
+ℹ suites 1
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 585.85025
