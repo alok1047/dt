@@ -1,0 +1,4 @@
+[PASS] Injection Defense: NoSQL operator (?genre[$ne], {$ne}), ReDoS (a+)+$, and XSS movieId blocked with 422
+[PASS] Access Control (BOLA/IDOR): Unauth -> 401, Owner -> 200, Cross-user GET/DELETE -> 403
+[PASS] Secrets Handling: NODE_ENV=production without JWT_SECRET fails fast (no hardcoded secret fallback)
+[PASS] Security Headers & Data Exposure: X-Powered-By disabled, nosniff/DENY active, stack traces hidden
