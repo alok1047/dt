@@ -1,6 +1,7 @@
 const express = require("express");
 const requestIdMiddleware = require("./middlewares/requestId");
 const { requestLoggerMiddleware } = require("./middlewares/logger");
+const { createCorsMiddleware } = require("./middlewares/cors");
 const { notFoundHandler, errorHandler } = require("./middlewares/errorHandler");
 const { router: fitnessRouter } = require("./routes/fitnessRoutes");
 const { transitRouter } = require("./day6-auth/transitRoutes");
@@ -18,6 +19,11 @@ function createApp(options = {}) {
 
   // 3. Custom Middleware 2: Structured Request Logging with correlated req.id
   app.use(requestLoggerMiddleware({ silent: options.silentLogger || false }));
+
+  // 4. CORS Middleware (configurable for testing/reproducing missing-CORS failure)
+  if (!options.disableCors) {
+    app.use(createCorsMiddleware({ allowedOrigins: options.corsAllowedOrigins }));
+  }
 
   // 4. Fitness Coaching App Routes (Day 4 Context)
   app.use("/api/v1/fitness", fitnessRouter);
