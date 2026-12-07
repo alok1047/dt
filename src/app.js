@@ -6,6 +6,8 @@ const { router: fitnessRouter } = require("./routes/fitnessRoutes");
 const { transitRouter } = require("./day6-auth/transitRoutes");
 const { movieRouter } = require("./day8-movies/movieRoutes");
 const { ecommerceRouter } = require("./day10-ecommerce/ecommerceRoutes");
+const { MonitoringStore } = require("./day11-monitoring/monitoringCacheService");
+const { createMonitoringRouter } = require("./day11-monitoring/monitoringRoutes");
 
 function createApp(options = {}) {
   const app = express();
@@ -32,40 +34,14 @@ function createApp(options = {}) {
   // 7. E-Commerce Analytics Panel Routes (Day 10 Context)
   app.use("/api/v1/ecommerce", ecommerceRouter);
 
-  // 5. Preserved Legacy Monitoring Routes (Day 1-2 Context)
-  const thresholds = {
-    latency_threshold_ms: 500,
-    error_rate_threshold_percent: 5,
-    enabled: true,
-  };
-
-  const metrics = [
-    { timestamp: new Date().toISOString(), latency_ms: 120, error_rate_percent: 1.2 },
-    { timestamp: new Date().toISOString(), latency_ms: 180, error_rate_percent: 2 },
-  ];
-
-  app.get("/api/v1/monitoring/summary", (req, res) => {
-    res.json({
-      service: "payment-api",
-      status: "healthy",
-      latency_ms: { average: 150, p95: 180 },
-      error_rate_percent: 1.6,
-      total_requests: 1000,
-      requestId: req.id,
+  // 8. API Monitoring Dashboard Routes with Redis Caching (Day 11 Context)
+  const monitoringStore =
+    options.monitoringStore ||
+    new MonitoringStore({
+      redis: options.redisClient || null,
+      ttlSeconds: options.monitoringCacheTtlSeconds,
     });
-  });
-
-  app.get("/api/v1/monitoring/metrics", (req, res) => {
-    const window = req.query.window || "1h";
-    if (!["15m", "1h", "24h"].includes(window)) {
-      return res.status(400).json({ error: "Invalid window", requestId: req.id });
-    }
-    res.json({ window, metrics, requestId: req.id });
-  });
-
-  app.get("/api/v1/alerts/thresholds", (req, res) => {
-    res.json({ ...thresholds, requestId: req.id });
-  });
+  app.use("/api/v1", createMonitoringRouter(monitoringStore));
 
   // Health check endpoint
   app.get("/health", (req, res) => {
