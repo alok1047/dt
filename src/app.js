@@ -1,6 +1,7 @@
 const express = require("express");
 const requestIdMiddleware = require("./middlewares/requestId");
 const { requestLoggerMiddleware } = require("./middlewares/logger");
+const securityHeadersMiddleware = require("./middlewares/securityHeaders");
 const { notFoundHandler, errorHandler } = require("./middlewares/errorHandler");
 const { router: fitnessRouter } = require("./routes/fitnessRoutes");
 const { transitRouter } = require("./day6-auth/transitRoutes");
@@ -9,8 +10,10 @@ const { ecommerceRouter } = require("./day10-ecommerce/ecommerceRoutes");
 
 function createApp(options = {}) {
   const app = express();
+  app.disable("x-powered-by");
 
-  // 1. JSON parsing middleware
+  // 1. Defensive security headers & JSON parsing middleware
+  app.use(securityHeadersMiddleware);
   app.use(express.json({ limit: "1mb" }));
 
   // 2. Custom Middleware 1: Request ID generation & propagation

@@ -1,19 +1,32 @@
+const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 
 /**
- * JWT Token Utilities for Public Transport Companion
+ * JWT Token Utilities
  *
- * Secret Handling Rule:
- * - In production, JWT_SECRET MUST be provided via secure environment variables.
- * - Never commit raw production secrets to version control.
+ * Secret Handling Rule (CWE-798 Prevention):
+ * - In production, `process.env.JWT_SECRET` MUST be set; otherwise fail-fast.
+ * - In non-production dev/test environments without `JWT_SECRET`, generate a
+ *   process-ephemeral 256-bit random secret instead of committing a static secret.
  */
-const JWT_SECRET =
-  process.env.JWT_SECRET || "public_transport_companion_dev_secret_2026_do_not_commit_in_prod";
+const EPHEMERAL_DEV_SECRET = crypto.randomBytes(32).toString("hex");
+
+function getJwtSecret() {
+  if (process.env.JWT_SECRET && process.env.JWT_SECRET.trim().length >= 16) {
+    return process.env.JWT_SECRET.trim();
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "FATAL: JWT_SECRET environment variable is required in production and must be at least 16 characters."
+    );
+  }
+  return EPHEMERAL_DEV_SECRET;
+}
 
 const DEFAULT_EXPIRY = "15m"; // 15-minute short-lived access token
 
 /**
- * Generates signed JWT Access Token with commuter/operator claims
+ * Generates signed JWT Access Token with user claims.
  * @param {Object} user
  * @param {string|number} [expiresIn]
  * @returns {string} Signed JWT
@@ -26,7 +39,7 @@ function generateAccessToken(user, expiresIn = DEFAULT_EXPIRY) {
     name: user.name,
   };
 
-  return jwt.sign(payload, JWT_SECRET, {
+  return jwt.sign(payload, getJwtSecret(), {
     expiresIn,
     issuer: "public-transport-companion-auth",
     audience: "public-transport-companion-api",
@@ -34,19 +47,19 @@ function generateAccessToken(user, expiresIn = DEFAULT_EXPIRY) {
 }
 
 /**
- * Verifies JWT token and decodes claims
+ * Verifies JWT token and decodes claims.
  * @param {string} token
  * @returns {Object} Decoded payload
  */
 function verifyAccessToken(token) {
-  return jwt.verify(token, JWT_SECRET, {
+  return jwt.verify(token, getJwtSecret(), {
     issuer: "public-transport-companion-auth",
     audience: "public-transport-companion-api",
   });
 }
 
 module.exports = {
-  JWT_SECRET,
+  getJwtSecret,
   DEFAULT_EXPIRY,
   generateAccessToken,
   verifyAccessToken,
