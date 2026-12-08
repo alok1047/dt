@@ -1,5 +1,6 @@
 const express = require("express");
 const crypto = require("crypto");
+const { EventEmitter } = require("events");
 const {
   findUserByEmail,
   findUserById,
@@ -15,6 +16,7 @@ const {
 const { AppError, ValidationError } = require("../errors/AppError");
 
 const router = express.Router();
+const transitEventBus = new EventEmitter();
 
 // In-memory active disruptions repository
 const activeDisruptions = [
@@ -190,6 +192,12 @@ router.post(
 
       activeDisruptions.unshift(newDisruption);
 
+      transitEventBus.emit("disruption", {
+        event: "disruption.created",
+        version: 1,
+        payload: newDisruption,
+      });
+
       res.status(201).json({
         success: true,
         data: newDisruption,
@@ -286,6 +294,7 @@ router.put(
 
 module.exports = {
   transitRouter: router,
+  transitEventBus,
   resetTransitData,
   activeDisruptions,
 };

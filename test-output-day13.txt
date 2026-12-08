@@ -1,0 +1,4 @@
+[PASS] Live HTTP->WS broadcast delivered `disruption.created` to subway_line_1_red subscriber (isolated from bus_express_42)
+[PASS] Authorization: tampered JWT rejected (HTTP 401); commuter WS disruption.publish blocked (FORBIDDEN_ROLE)
+[PASS] Reconnect & Replay: abrupt drop recovered via exponential backoff; missed events replayed with lastSeenSeq
+[PASS] Failure Case (Stale & Duplicate): server + client dropped DUPLICATE_EVENT and STALE_EVENT, preserving resolved v2
