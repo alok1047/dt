@@ -9,6 +9,8 @@ const { movieRouter } = require("./day8-movies/movieRoutes");
 const { ecommerceRouter } = require("./day10-ecommerce/ecommerceRoutes");
 const { MonitoringStore } = require("./day11-monitoring/monitoringCacheService");
 const { createMonitoringRouter } = require("./day11-monitoring/monitoringRoutes");
+const { PrivateDocumentStore } = require("./day14-documents/documentStorage");
+const { createDocumentRouter } = require("./day14-documents/documentRoutes");
 
 function createApp(options = {}) {
   const app = express();
@@ -45,6 +47,15 @@ function createApp(options = {}) {
       ttlSeconds: options.monitoringCacheTtlSeconds,
     });
   app.use("/api/v1", createMonitoringRouter(monitoringStore));
+
+  // 9. Document Approval Workflow & Safe File Storage (Day 14 Context)
+  const documentStore =
+    options.documentStore ||
+    new PrivateDocumentStore({
+      storageRoot: options.documentStorageRoot,
+      maxFileSizeBytes: options.maxDocumentSizeBytes,
+    });
+  app.use("/api/v1/documents", createDocumentRouter(documentStore));
 
   // Health check endpoint
   app.get("/health", (req, res) => {

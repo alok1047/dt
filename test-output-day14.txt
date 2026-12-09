@@ -1,0 +1,4 @@
+[PASS] Safe Upload & Storage Separation: traversal name neutralized -> doc_7b7662ed/v1-60f44d35-c679-4184-8f00-dc9f4338afa3.pdf
+[PASS] Type & Size Validation: spoofed PDF -> 415, 0-byte -> 422, oversized (>4KB) -> 413 FILE_TOO_LARGE
+[PASS] Permissions & Version History: unassigned -> 403, self-approval -> 403, v1->v2 tracked, locked after approval (409)
+[PASS] Failure Handling & Rollback: ENOSPC -> 500 STORAGE_WRITE_FAILED, zero orphaned .tmp files, version kept at v1
