@@ -20,11 +20,19 @@ const updateThresholdsSchema = z.object({
   enabled: z.boolean(),
 });
 
+const ingestSnapshotSchema = z.object({
+  service: z.string().trim().min(1).default("payment-api"),
+  latency_ms: z.number().min(0),
+  error_rate_percent: z.number().min(0).max(100),
+  requests: z.number().int().min(1).default(1),
+});
+
 /**
- * Creates Express router for API Monitoring Dashboard with Redis Cache-Aside support.
+ * Creates Express router for API Monitoring Dashboard with Redis Cache-Aside & Async Ingest Queue.
  * @param {import("./monitoringCacheService").MonitoringStore} monitoringStore
+ * @param {import("../day15-system-design/telemetryIngestionQueue").TelemetryIngestQueue | null} [ingestQueue]
  */
-function createMonitoringRouter(monitoringStore) {
+function createMonitoringRouter(monitoringStore, ingestQueue = null) {
   const router = express.Router();
 
   /**
@@ -123,6 +131,43 @@ function createMonitoringRouter(monitoringStore) {
       }
     }
   );
+
+  /**
+   * POST /api/v1/monitoring/ingest
+   * Buffers telemetry snapshots via bounded async queue (202 Accepted) or sheds with 503 Retry-After.
+   */
+  if (ingestQueue) {
+    router.post(
+      "/monitoring/ingest",
+      validate({ body: ingestSnapshotSchema }),
+      (req, res, next) => {
+        try {
+          const queued = ingestQueue.enqueue(req.body);
+          res.status(202).json({
+            success: true,
+            data: {
+              status: "queued",
+              ...queued,
+            },
+            meta: { requestId: req.id },
+          });
+        } catch (err) {
+          if (err.errorCode === "INGEST_QUEUE_FULL") {
+            res.setHeader("Retry-After", "5");
+          }
+          next(err);
+        }
+      }
+    );
+
+    router.get("/monitoring/system-health", (req, res) => {
+      res.json({
+        success: true,
+        data: ingestQueue.getStats(),
+        meta: { requestId: req.id },
+      });
+    });
+  }
 
   return router;
 }
