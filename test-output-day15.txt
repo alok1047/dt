@@ -1,0 +1,4 @@
+[PASS] Async Ingest & Sharding: 202 Accepted | payment-api pinned to shard=3 | queueDepth=2
+[PASS] Batch Worker & Alerts: drained 60 spikes -> p95=850ms > 500ms -> status=degraded
+[PASS] Failure Boundary (Backpressure): 6th burst request shed with 503 INGEST_QUEUE_FULL + Retry-After: 5
+[PASS] Failure Boundary (DB Outage Isolation): failed batch moved to DLQ (dlqCount=1) while cached GET /summary stayed 200 HIT

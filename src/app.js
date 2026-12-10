@@ -9,6 +9,7 @@ const { movieRouter } = require("./day8-movies/movieRoutes");
 const { ecommerceRouter } = require("./day10-ecommerce/ecommerceRoutes");
 const { MonitoringStore } = require("./day11-monitoring/monitoringCacheService");
 const { createMonitoringRouter } = require("./day11-monitoring/monitoringRoutes");
+const { TelemetryIngestQueue } = require("./day15-system-design/telemetryIngestionQueue");
 const { PrivateDocumentStore } = require("./day14-documents/documentStorage");
 const { createDocumentRouter } = require("./day14-documents/documentRoutes");
 
@@ -39,14 +40,20 @@ function createApp(options = {}) {
   // 7. E-Commerce Analytics Panel Routes (Day 10 Context)
   app.use("/api/v1/ecommerce", ecommerceRouter);
 
-  // 8. API Monitoring Dashboard Routes with Redis Caching (Day 11 Context)
+  // 8. API Monitoring Dashboard Routes with Redis Caching & Bounded Ingest Queue (Days 11 & 15)
   const monitoringStore =
     options.monitoringStore ||
     new MonitoringStore({
       redis: options.redisClient || null,
       ttlSeconds: options.monitoringCacheTtlSeconds,
     });
-  app.use("/api/v1", createMonitoringRouter(monitoringStore));
+  const ingestQueue =
+    options.ingestQueue ||
+    new TelemetryIngestQueue(monitoringStore, {
+      maxQueueDepth: options.maxIngestQueueDepth,
+      shardCount: options.ingestShardCount,
+    });
+  app.use("/api/v1", createMonitoringRouter(monitoringStore, ingestQueue));
 
   // 9. Document Approval Workflow & Safe File Storage (Day 14 Context)
   const documentStore =
