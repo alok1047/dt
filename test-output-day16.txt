@@ -1,0 +1,4 @@
+[PASS] Async Enqueue & UI Polling: 202 queued -> 100% completed | 2 sessions, 6400 kg volume, CSV ready
+[PASS] Idempotency: duplicate POST returned same jobId=job_41942116 (idempotentReplay=true, execs=1)
+[PASS] Retries & Backoff: recovered on attempt 3/3 after 2 transient ETIMEDOUT errors
+[PASS] Edge Case (DLQ & Poison Pill): exhausted job -> DLQ -> replayed to completed; permanent error short-circuited at attempt 1
