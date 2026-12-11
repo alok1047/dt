@@ -3,7 +3,9 @@ const requestIdMiddleware = require("./middlewares/requestId");
 const { requestLoggerMiddleware } = require("./middlewares/logger");
 const securityHeadersMiddleware = require("./middlewares/securityHeaders");
 const { notFoundHandler, errorHandler } = require("./middlewares/errorHandler");
-const { router: fitnessRouter } = require("./routes/fitnessRoutes");
+const { router: fitnessRouter, progressLogs } = require("./routes/fitnessRoutes");
+const { FitnessReportJobQueue } = require("./day16-jobs/fitnessReportQueue");
+const { createFitnessJobRouter } = require("./day16-jobs/fitnessJobRoutes");
 const { transitRouter } = require("./day6-auth/transitRoutes");
 const { movieRouter } = require("./day8-movies/movieRoutes");
 const { ecommerceRouter } = require("./day10-ecommerce/ecommerceRoutes");
@@ -27,8 +29,14 @@ function createApp(options = {}) {
   // 3. Custom Middleware 2: Structured Request Logging with correlated req.id
   app.use(requestLoggerMiddleware({ silent: options.silentLogger || false }));
 
-  // 4. Fitness Coaching App Routes (Day 4 Context)
+  // 4. Fitness Coaching App Routes (Days 4 & 16 Context)
   app.use("/api/v1/fitness", fitnessRouter);
+  const fitnessReportQueue =
+    options.fitnessReportQueue ||
+    new FitnessReportJobQueue({
+      progressLogsProvider: () => progressLogs,
+    });
+  app.use("/api/v1/fitness", createFitnessJobRouter(fitnessReportQueue));
 
   // 5. Public Transport Companion Auth & Transit Routes (Day 6 Context)
   app.use("/api/v1/auth", transitRouter);
